@@ -343,7 +343,7 @@ def form_page(ctx: Context, draft: purchases.Draft, request=None) -> Safe:
         '<button class="button">{send}</button></div>'
         '<aside class="side"><h2>{path_title}</h2><div data-path aria-live="polite">{path}</div></aside></form>',
         action=action, title=title, csrf=csrf(ctx),
-        check=tpl('<p class="message bad">{x}</p>', x=t("form.check")) if draft.errors else "",
+        check=tpl('<p class="message" role="alert">{x}</p>', x=t("form.check")) if draft.errors else "",
         name=field("title", "form.name", "form.name_hint"), supplier=field("supplier", "request.supplier"),
         needed=field("needed_by", "request.needed", kind="date"),
         reason=field("reason", "request.reason", "form.reason_hint"), legend=t("form.lines"),
@@ -407,9 +407,9 @@ def done_page(ctx: Context, requests: list, median: int | None) -> Safe:
     lead = "" if median is None else tpl("<p>{x}</p>", x=t("done.lead", days=t.count("n.day", median)))
     return layout(ctx, t("done.title"), tpl(
         '<section class="lead"><h1>{h}</h1>{lead}<a class="plain" href="/done.csv">{export}</a></section>'
-        '<div class="scroll"><table class="list"><thead><tr><th>{a}</th><th class="n">{b}</th><th></th><th>{c}</th>'
+        '<div class="scroll"><table class="list"><thead><tr><th>{a}</th><th class="n">{b}</th><th>{s}</th><th>{c}</th>'
         '<th>{d}</th></tr></thead><tbody>{rows}</tbody></table></div>',
-        h=t("done.title"), lead=lead, export=t("done.export"), a=t("form.name"), b=t("request.amount"),
+        h=t("done.title"), lead=lead, export=t("done.export"), a=t("form.name"), b=t("request.amount"), s=t("done.answer"),
         c=t("done.date"), d=t("done.order"), rows=rows,
     ), "nav.done")
 

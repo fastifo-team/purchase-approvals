@@ -104,6 +104,7 @@ TEXTS = {
     "done.lead": ("Half of the approved requests were decided in {days} or less.",
                   "La moitié des demandes acceptées l'ont été en {days} ou moins."),
     "done.export": ("Download as a spreadsheet", "Télécharger pour Excel"),
+    "done.answer": ("Decision", "Décision"),
     "done.date": ("Decided on", "Décidée le"),
     "done.order": ("Order", "Commande"),
     # Purchase order
