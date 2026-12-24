@@ -5,6 +5,7 @@ import string
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from datetime import date, datetime
 from pathlib import Path
 from unittest import mock
@@ -27,11 +28,12 @@ class AppTest(unittest.TestCase):
         self.database = Path(folder.name) / "test.db"
         self.db = purchases.connect(self.database)
         self.addCleanup(self.db.close)
-        self.db.executescript(purchases.SCHEMA)
-        for person in demo.PEOPLE:
-            self.db.execute("INSERT INTO people VALUES (?, ?, ?, ?, NULL, NULL)", person[:4])
-        for department, amount in demo.BUDGETS.items():
-            self.db.execute("INSERT INTO budgets VALUES (?, 2026, ?)", (department, amount))
+        purchases.create_tables(self.db)
+        with purchases.transaction(self.db):
+            for person in demo.PEOPLE:
+                self.db.execute("INSERT INTO people VALUES (?, ?, ?, ?, NULL, NULL)", person[:4])
+            for department, amount in demo.BUDGETS.items():
+                self.db.execute("INSERT INTO budgets VALUES (?, 2026, ?)", (department, amount))
         self.app = app.make_app(self.database, b"secret for the tests", lambda: NOW)
 
     def visit(self, person: int) -> Client:
@@ -231,6 +233,14 @@ class AppTest(unittest.TestCase):
             reminder = app.reminders(db, date(2026, 12, 23), language)[0]
             db.close()
             self.assertIn({"en": "waiting for you", "fr": "en attente chez vous"}[language], reminder)
+
+    def test_a_first_start_that_is_interrupted_starts_again_from_nothing(self):
+        path = self.database.with_name("new.db")
+        with mock.patch("demo.sample_pdf", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            app.open_database(path, date(2026, 12, 23))
+        app.open_database(path, date(2026, 12, 23))
+        with closing(purchases.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM requests").fetchone()[0], len(demo.REQUESTS))
 
     def test_both_languages_use_the_same_values(self):
         for key, (english, french) in TEXTS.items():

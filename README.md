@@ -62,7 +62,7 @@ Python, with its standard library only.
 | [demo.py](demo.py) | The invented company |
 | [web.py](web.py), [i18n.py](i18n.py) | The small base shared by our demonstrations |
 
-`python3 -m unittest` runs the 29 tests. Most of them go through the pages, as a person would.
+`python3 -m unittest` runs the 30 tests. Most of them go through the pages, as a person would.
 
 ## Contact
 

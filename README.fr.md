@@ -62,7 +62,7 @@ Du Python, avec sa seule bibliothèque standard. Le code et ses commentaires son
 | [demo.py](demo.py) | L'entreprise inventée |
 | [web.py](web.py), [i18n.py](i18n.py) | La petite base commune à nos démonstrations |
 
-`python3 -m unittest` lance les 29 tests. La plupart passent par les pages, comme le ferait une personne.
+`python3 -m unittest` lance les 30 tests. La plupart passent par les pages, comme le ferait une personne.
 
 ## Contact
 

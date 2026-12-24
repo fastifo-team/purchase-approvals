@@ -10,6 +10,7 @@ import argparse
 import csv
 import io
 import statistics
+from contextlib import closing
 from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
@@ -225,11 +226,11 @@ def reminders(conn, today: date, language: str) -> list[str]:
 def open_database(path: Path, today: date, language: str = "en") -> None:
     """Create the tables, and the invented company the first time."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = purchases.connect(path)
-    conn.executescript(purchases.SCHEMA)
-    if not purchases.people(conn):
-        demo.fill(conn, today, language)
-    conn.close()
+    with closing(purchases.connect(path)) as conn:
+        purchases.create_tables(conn)
+        with purchases.transaction(conn):  # interrupted in the middle, it starts again from nothing
+            if not purchases.people(conn):
+                demo.fill(conn, today, language)
 
 
 def main() -> None:
